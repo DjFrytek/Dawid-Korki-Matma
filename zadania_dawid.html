@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zadania utrwalające — Dawid (Lekcje 1–2)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      flex: 1;
+      min-width: 200px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn, .action-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover, .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      margin: 28px 0 8px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .level-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-1 { background: var(--green-soft); color: var(--green); }
+    .badge-2 { background: var(--accent-soft); color: var(--accent); }
+    .badge-3 { background: var(--amber-soft); color: var(--amber); }
+    .badge-4 { background: var(--purple-soft); color: var(--purple); }
+
+    .level-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: -6px 0 14px;
+    }
+
+    .info-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.94rem;
+    }
+
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .task-grid.wide {
+      grid-template-columns: 1fr;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .task-card.done {
+      border-color: #86efac;
+      background: #f9fffb;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .math-expr {
+      font-size: 1.15rem;
+      font-weight: 600;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      margin: 4px 0 10px;
+    }
+
+    .sub-tasks {
+      font-size: 0.92rem;
+      color: var(--text);
+      margin: 6px 0 12px;
+      padding-left: 18px;
+    }
+
+    .sub-tasks li {
+      margin-bottom: 3px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .check-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .ans-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ans-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .ans-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .ans-box.open {
+      display: block;
+    }
+
+    .ans-flex {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .ans-details {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .ans-details p {
+      margin: 4px 0;
+    }
+
+    .grid-svg {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    /* Pure CSS fractions */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.85em;
+      line-height: 1.05;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      .toolbar, .ans-btn, .check-label { display: none !important; }
+      body { background: #fff; }
+      .task-card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Zadania utrwalające dla Dawida</h1>
+      <p class="subtitle">Zakres z lekcji 1 i 2: równania z jedną niewiadomą oraz funkcja liniowa <b>y = ax + b</b> (doprowadzanie do postaci, rysowanie po kratkach, obliczanie y dla x i x dla y).</p>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">Zrobione: 0 / 49</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterSection('all', this)">Wszystkie</button>
+        <button class="tab-btn" onclick="filterSection('eq', this)">Dział 1: Równania (29)</button>
+        <button class="tab-btn" onclick="filterSection('fn', this)">Dział 2: Funkcja liniowa (20)</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="action-btn" onclick="toggleAllAnswers(true)">Pokaż wszystkie odp.</button>
+        <button class="action-btn" onclick="toggleAllAnswers(false)">Ukryj wszystkie odp.</button>
+        <button class="action-btn" onclick="resetProgress()">Wyzeruj postęp</button>
+      </div>
+    </div>
+
+    <div id="app"></div>
+  </div>
+
+  <script>
+    const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+    const eqLevels = [
+      {
+        badge: "badge-1",
+        label: "Poziom 1",
+        title: "Podstawowe operacje obustronne (rozgrzewka)",
+        desc: "Dodawanie, odejmowanie, mnożenie i dzielenie obu stron oraz przenoszenie wyrazów z x na jedną stronę, a liczb na drugą.",
+        tasks: [
+          { id: "eq1", q: "x + 7 = 15", s: "Odejmujemy 7 od obu stron: x = 15 − 7", a: "x = 8" },
+          { id: "eq2", q: "x − 4 = 9", s: "Dodajemy 4 do obu stron: x = 9 + 4", a: "x = 13" },
+          { id: "eq3", q: "3x = 21", s: "Dzielimy obie strony przez 3: x = 21 : 3", a: "x = 7" },
+          { id: "eq4", q: "−4x = 20", s: "Dzielimy obie strony przez −4: x = 20 : (−4)", a: "x = −5" },
+          { id: "eq5", q: "2x + 5 = 13", s: "2x = 13 − 5 &rarr; 2x = 8 &nbsp;/&nbsp;: 2", a: "x = 4" },
+          { id: "eq6", q: "4x − 3 = 3x + 5", s: "4x − 3x = 5 + 3", a: "x = 8" },
+          { id: "eq7", q: "5x − 3 = 2x + 6", s: "5x − 2x = 6 + 3 &rarr; 3x = 9 &nbsp;/&nbsp;: 3", a: "x = 3" },
+          { id: "eq8", q: "7x + 2 = 3x − 10", s: "7x − 3x = −10 − 2 &rarr; 4x = −12 &nbsp;/&nbsp;: 4", a: "x = −3" }
+        ]
+      },
+      {
+        badge: "badge-2",
+        label: "Poziom 2",
+        title: "Ułamek przed x",
+        desc: "Gdy przed x stoi ułamek — mnóż przez odwrotność albo pomnóż całe równanie przez wspólny mianownik.",
+        tasks: [
+          { id: "eq9", q: `${frac(1,2)}x = 5`, s: "Mnożymy obie strony przez 2: x = 5 &middot; 2", a: "x = 10" },
+          { id: "eq10", q: `${frac(2,3)}x = 8`, s: `Mnożymy przez odwrotność (${frac(3,2)}): x = 8 &middot; ${frac(3,2)} = ${frac(24,2)}`, a: "x = 12" },
+          { id: "eq11", q: `−${frac(3,4)}x = 6`, s: `Mnożymy przez −${frac(4,3)}: x = 6 &middot; (−${frac(4,3)}) = −${frac(24,3)}`, a: "x = −8" },
+          { id: "eq12", q: `${frac(1,3)}x − 2 = 4`, s: `${frac(1,3)}x = 4 + 2 &rarr; ${frac(1,3)}x = 6 &nbsp;/&nbsp;&middot; 3`, a: "x = 18" },
+          { id: "eq13", q: `${frac(1,2)}x + 5 = 3x − 5`, s: `Mnożymy przez 2: x + 10 = 6x − 10 &rarr; 10 + 10 = 6x − x &rarr; 5x = 20`, a: "x = 4" },
+          { id: "eq14", q: `${frac(2,3)}x + 4 = 2x − 2`, s: `Mnożymy przez 3: 2x + 12 = 6x − 6 &rarr; 12 + 6 = 6x − 2x &rarr; 4x = 18`, a: `x = ${frac(9,2)} = 4${frac(1,2)}` },
+          { id: "eq15", q: `${frac(3,4)}x − 1 = ${frac(1,2)}x + 2`, s: "Mnożymy wszystko przez 4: 3x − 4 = 2x + 8 &rarr; 3x − 2x = 8 + 4", a: "x = 12" },
+          { id: "eq16", q: `${frac(1,2)}x + ${frac(2,3)}x = 7`, s: "Mnożymy wszystko przez 6: 3x + 4x = 42 &rarr; 7x = 42", a: "x = 6" },
+          { id: "eq17", q: `${frac(3,4)}x − 2 = ${frac(1,2)}x + 1`, s: "Mnożymy wszystko przez 4: 3x − 8 = 2x + 4 &rarr; 3x − 2x = 4 + 8", a: "x = 12" },
+          { id: "eq18", q: `${frac(1,2)}x + ${frac(1,3)}x = ${frac(5,6)}x − 2`, s: "Mnożymy przez 6: 3x + 2x = 5x − 12 &rarr; 5x = 5x − 12 &rarr; 0 = −12", a: "równanie sprzeczne (brak rozwiązań)" }
+        ]
+      },
+      {
+        badge: "badge-3",
+        label: "Poziom 3",
+        title: "Mnożenie nawiasów",
+        desc: "Uważaj na znaki przy wymnażaniu, szczególnie gdy przed nawiasem stoi minus!",
+        tasks: [
+          { id: "eq19", q: "2(x + 3) = 10", s: "2x + 6 = 10 &rarr; 2x = 4 &nbsp;/&nbsp;: 2", a: "x = 2" },
+          { id: "eq20", q: "3(x − 1) = 0", s: "3x − 3 = 0 &rarr; 3x = 3 &nbsp;/&nbsp;: 3", a: "x = 1" },
+          { id: "eq21", q: "2(x + 3) = 12 + x", s: "2x + 6 = 12 + x &rarr; 2x − x = 12 − 6", a: "x = 6" },
+          { id: "eq22", q: "3(2 − 3x) = x − 4", s: "6 − 9x = x − 4 &rarr; −9x − x = −4 − 6 &rarr; −10x = −10", a: "x = 1" },
+          { id: "eq23", q: "2(x − 1) + 3(x + 2) = 19", s: "2x − 2 + 3x + 6 = 19 &rarr; 5x + 4 = 19 &rarr; 5x = 15", a: "x = 3" },
+          { id: "eq24", q: "5 − 2(x − 4) = 3x − 2", s: "5 − 2x + 8 = 3x − 2 &rarr; 13 − 2x = 3x − 2 &rarr; 15 = 5x", a: "x = 3" },
+          { id: "eq25", q: "4x − 3(3x − 5) = 6x + 4", s: "4x − 9x + 15 = 6x + 4 &rarr; −5x + 15 = 6x + 4 &rarr; −11x = −11", a: "x = 1" },
+          { id: "eq26", q: "3(x − 2) − 2(2x + 1) = 5 − x", s: "3x − 6 − 4x − 2 = 5 − x &rarr; −x − 8 = 5 − x &rarr; 0 = 13", a: "równanie sprzeczne (brak rozwiązań)" }
+        ]
+      },
+      {
+        badge: "badge-4",
+        label: "Poziom 4",
+        title: "Ułamki i nawiasy razem (wyzwanie)",
+        desc: "Pomnóż całe równanie przez wspólny mianownik (NWW), skróć i pamiętaj o nawiasach w liczniku.",
+        tasks: [
+          { id: "eq27", q: `${frac("x − 3", 2)} + ${frac("x", 3)} = 4`, s: "Mnożymy przez 6: 3(x − 3) + 2x = 24 &rarr; 3x − 9 + 2x = 24 &rarr; 5x = 33", a: `x = ${frac(33,5)} = 6,6` },
+          { id: "eq28", q: `${frac("2x + 1", 3)} − ${frac("x − 2", 4)} = 2`, s: "Mnożymy przez 12: 4(2x + 1) − 3(x − 2) = 24 &rarr; 8x + 4 − 3x + 6 = 24 &rarr; 5x = 14", a: `x = ${frac(14,5)} = 2,8` },
+          { id: "eq29", q: `${frac("x", 2)} − ${frac("1 − x", 3)} = ${frac("x + 3", 4)}`, s: "Mnożymy przez 12: 6x − 4(1 − x) = 3(x + 3) &rarr; 6x − 4 + 4x = 3x + 9 &rarr; 7x = 13", a: `x = ${frac(13,7)} = 1${frac(6,7)}` }
+        ]
+      }
+    ];
+
+    const fnLevels = [
+      {
+        badge: "badge-1",
+        label: "Poziom 1",
+        title: "Gotowa postać y = ax + b (liczby całkowite)",
+        desc: "Startujesz z punktu (0, b) na osi Y. Liczba przy x mówi, ile kratek w górę/dół idziesz przy kroku o 1 kratkę w prawo.",
+        tasks: [
+          { id: "fn1", eq: "y = 2x + 1", aNum: 2, aDen: 1, b: 1, form: "y = 2x + 1", gx: 3, ey: 7, gy: 9, ex: 4 },
+          { id: "fn2", eq: "y = −x + 4", aNum: -1, aDen: 1, b: 4, form: "y = −x + 4", gx: 2, ey: 2, gy: 0, ex: 4 },
+          { id: "fn3", eq: "y = 3x − 5", aNum: 3, aDen: 1, b: -5, form: "y = 3x − 5", gx: 2, ey: 1, gy: 7, ex: 4 },
+          { id: "fn4", eq: "y = −2x + 6", aNum: -2, aDen: 1, b: 6, form: "y = −2x + 6", gx: 4, ey: -2, gy: 0, ex: 3 },
+          { id: "fn5", eq: "y = 5 − 2x  (uwaga na kolejność!)", aNum: -2, aDen: 1, b: 5, form: "y = −2x + 5", gx: 3, ey: -1, gy: 1, ex: 2 },
+          { id: "fn6", eq: "y = −3x", aNum: -3, aDen: 1, b: 0, form: "y = −3x + 0", gx: -2, ey: 6, gy: -9, ex: 3 }
+        ]
+      },
+      {
+        badge: "badge-2",
+        label: "Poziom 2",
+        title: "Ułamkowy współczynnik a (rysowanie po kratkach)",
+        desc: "Mianownik ułamka przy x mówi ile kratek w prawo, a licznik — ile kratek w górę (+) lub w dół (−).",
+        tasks: [
+          { id: "fn7", eq: `y = ${frac(1,2)}x + 3`, aNum: 1, aDen: 2, b: 3, form: `y = ${frac(1,2)}x + 3`, gx: 4, ey: 5, gy: 6, ex: 6 },
+          { id: "fn8", eq: `y = ${frac(2,3)}x − 2`, aNum: 2, aDen: 3, b: -2, form: `y = ${frac(2,3)}x − 2`, gx: 6, ey: 2, gy: 0, ex: 3 },
+          { id: "fn9", eq: `y = −${frac(3,4)}x + 3`, aNum: -3, aDen: 4, b: 3, form: `y = −${frac(3,4)}x + 3`, gx: 4, ey: 0, gy: 6, ex: -4 },
+          { id: "fn10", eq: `y = −${frac(1,3)}x + 2`, aNum: -1, aDen: 3, b: 2, form: `y = −${frac(1,3)}x + 2`, gx: 6, ey: 0, gy: 3, ex: -3 },
+          { id: "fn11", eq: `y = ${frac(3,2)}x − 4`, aNum: 3, aDen: 2, b: -4, form: `y = ${frac(3,2)}x − 4`, gx: 4, ey: 2, gy: 5, ex: 6 },
+          { id: "fn12", eq: `y = −${frac(2,5)}x + 4`, aNum: -2, aDen: 5, b: 4, form: `y = −${frac(2,5)}x + 4`, gx: 5, ey: 2, gy: 0, ex: 10 }
+        ]
+      },
+      {
+        badge: "badge-3",
+        label: "Poziom 3",
+        title: "Najpierw doprowadź do postaci y = ax + b",
+        desc: "Wyznacz y z równania tak, aby po lewej stronie zostało samo y, a potem zrób wszystko jak wcześniej.",
+        tasks: [
+          { id: "fn13", eq: "2y = 6x − 4", aNum: 3, aDen: 1, b: -2, form: "y = 3x − 2", gx: 2, ey: 4, gy: 7, ex: 3 },
+          { id: "fn14", eq: "2x + y = 5", aNum: -2, aDen: 1, b: 5, form: "y = −2x + 5", gx: 3, ey: -1, gy: 1, ex: 2 },
+          { id: "fn15", eq: "3x − y = 4", aNum: 3, aDen: 1, b: -4, form: "y = 3x − 4", gx: 2, ey: 2, gy: 5, ex: 3 },
+          { id: "fn16", eq: "2x + 4y − 8 = 0", aNum: -1, aDen: 2, b: 2, form: `y = −${frac(1,2)}x + 2`, gx: 4, ey: 0, gy: 3, ex: -2 },
+          { id: "fn17", eq: "3x − 2y = 6", aNum: 3, aDen: 2, b: -3, form: `y = ${frac(3,2)}x − 3`, gx: 4, ey: 3, gy: 0, ex: 2 },
+          { id: "fn18", eq: "4x + 3y = 12", aNum: -4, aDen: 3, b: 4, form: `y = −${frac(4,3)}x + 4`, gx: 3, ey: 0, gy: 8, ex: -3 },
+          { id: "fn19", eq: "2(x − 1) + y = 6", aNum: -2, aDen: 1, b: 8, form: "y = −2x + 8", gx: 3, ey: 2, gy: 0, ex: 4 },
+          { id: "fn20", eq: `${frac(1,2)}y = x − 3`, aNum: 2, aDen: 1, b: -6, form: "y = 2x − 6", gx: 5, ey: 4, gy: 0, ex: 3 }
+        ]
+      }
+    ];
+
+    function formatA(num, den) {
+      if (den === 1) return num < 0 ? `−${Math.abs(num)}` : `${num}`;
+      return (num < 0 ? "−" : "") + frac(Math.abs(num), den);
+    }
+
+    function gridStepText(num, den, b) {
+      const dir = num >= 0 ? "w górę" : "w dół";
+      const k = Math.abs(num);
+      const kratkaRight = den === 1 ? "1 kratkę" : `${den} kratki`;
+      const kratkaVert = k === 1 ? "1 kratkę" : (k >= 2 && k <= 4 ? `${k} kratki` : `${k} kratek`);
+      return `Zaznacz punkt <b>(0, ${b})</b> na osi Y, potem idź <b>${kratkaRight} w prawo</b> i <b>${kratkaVert} ${dir}</b>.`;
+    }
+
+    function renderGridSVG(aNum, aDen, b) {
+      const size = 210;
+      const min = -7, max = 7;
+      const step = size / (max - min);
+      const cx = x => (x - min) * step;
+      const cy = y => (max - y) * step;
+      const a = aNum / aDen;
+
+      let lines = "";
+      for (let i = min; i <= max; i++) {
+        const p = cx(i);
+        const py = cy(i);
+        const isAxis = i === 0;
+        const stroke = isAxis ? "#475569" : "#e2e8f0";
+        const sw = isAxis ? 1.6 : 1;
+        lines += `<line x1="${p}" y1="0" x2="${p}" y2="${size}" stroke="${stroke}" stroke-width="${sw}" />`;
+        lines += `<line x1="0" y1="${py}" x2="${size}" y2="${py}" stroke="${stroke}" stroke-width="${sw}" />`;
+      }
+
+      // Line y = ax + b across [-7, 7]
+      const x1 = min, y1 = a * x1 + b;
+      const x2 = max, y2 = a * x2 + b;
+
+      // Start point (0, b) and next grid point (aDen, b + aNum)
+      const p0x = cx(0), p0y = cy(b);
+      const p1x = cx(aDen), p1y = cy(b + aNum);
+
+      return `
+        <svg class="grid-svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          ${lines}
+          <text x="${cx(6.4)}" y="${cy(0.35)}" font-size="10" fill="#475569" font-weight="bold">x</text>
+          <text x="${cx(0.3)}" y="${cy(6.3)}" font-size="10" fill="#475569" font-weight="bold">y</text>
+          <line x1="${cx(x1)}" y1="${cy(y1)}" x2="${cx(x2)}" y2="${cy(y2)}" stroke="#2563eb" stroke-width="2.4" />
+          <polyline points="${p0x},${p0y} ${p1x},${p0y} ${p1x},${p1y}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3,2" />
+          <circle cx="${p0x}" cy="${p0y}" r="4.2" fill="#dc2626" />
+          <circle cx="${p1x}" cy="${p1y}" r="4.2" fill="#16a34a" />
+        </svg>
+      `;
+    }
+
+    const STORAGE_KEY = "dawid_zadania_done_v1";
+    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    const totalTasks = eqLevels.reduce((s, l) => s + l.tasks.length, 0) + fnLevels.reduce((s, l) => s + l.tasks.length, 0);
+
+    function updateProgress() {
+      const count = doneSet.size;
+      const pct = Math.round((count / totalTasks) * 100);
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `Zrobione: ${count} / ${totalTasks} (${pct}%)`;
+    }
+
+    function toggleDone(id, cb) {
+      if (cb.checked) doneSet.add(id);
+      else doneSet.delete(id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+      cb.closest(".task-card").classList.toggle("done", cb.checked);
+      updateProgress();
+    }
+
+    function toggleAns(id, btn) {
+      const box = document.getElementById("ans-" + id);
+      const open = box.classList.toggle("open");
+      btn.textContent = open ? "Ukryj rozwiązanie" : "Pokaż rozwiązanie";
+    }
+
+    function toggleAllAnswers(show) {
+      document.querySelectorAll(".ans-box").forEach(b => b.classList.toggle("open", show));
+      document.querySelectorAll(".ans-btn").forEach(btn => btn.textContent = show ? "Ukryj rozwiązanie" : "Pokaż rozwiązanie");
+    }
+
+    function resetProgress() {
+      doneSet.clear();
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll(".task-card input[type='checkbox']").forEach(cb => {
+        cb.checked = false;
+        cb.closest(".task-card").classList.remove("done");
+      });
+      updateProgress();
+    }
+
+    function filterSection(sec, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("sec-eq").classList.toggle("hidden", sec === "fn");
+      document.getElementById("sec-fn").classList.toggle("hidden", sec === "eq");
+    }
+
+    function buildApp() {
+      let html = `<section id="sec-eq">`;
+      html += `<h2 class="section-title">Dział 1: Równania z jedną niewiadomą</h2>`;
+      let eqCounter = 1;
+      eqLevels.forEach(lvl => {
+        html += `
+          <div class="level-header">
+            <span class="badge ${lvl.badge}">${lvl.label}</span>
+            <strong>${lvl.title}</strong>
+          </div>
+          <p class="level-desc">${lvl.desc}</p>
+          <div class="task-grid">
+        `;
+        lvl.tasks.forEach(t => {
+          const isDone = doneSet.has(t.id);
+          html += `
+            <div class="task-card ${isDone ? "done" : ""}">
+              <div class="task-top">
+                <div class="task-num">Zadanie ${eqCounter++}</div>
+                <label class="check-label">
+                  <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${t.id}', this)" />
+                  Zrobione
+                </label>
+              </div>
+              <div class="math-expr">${t.q}</div>
+              <button class="ans-btn" onclick="toggleAns('${t.id}', this)">Pokaż rozwiązanie</button>
+              <div class="ans-box" id="ans-${t.id}">
+                <div style="color:#475569; margin-bottom:4px;"><b>Krok po kroku:</b> ${t.s}</div>
+                <div><b>Odpowiedź:</b> ${t.a}</div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      });
+      html += `</section>`;
+
+      html += `<section id="sec-fn">`;
+      html += `<h2 class="section-title">Dział 2: Funkcja liniowa (y = ax + b) — zadania uniwersalne</h2>`;
+      html += `
+        <div class="info-box">
+          <b>Dla każdego przykładu zrób w zeszycie wszystkie 4 kroki:</b><br/>
+          <b>a)</b> Jeśli trzeba, przekształć do postaci <b>y = ax + b</b> i wypisz <b>a</b> oraz <b>b</b>.<br/>
+          <b>b)</b> Narysuj prostą dokładnie na kratkach (startujesz w <b>(0, b)</b>, a z <b>a</b> czytasz ruch w prawo i w górę/dół).<br/>
+          <b>c)</b> Oblicz <b>y</b> dla podanego <b>x</b>.<br/>
+          <b>d)</b> Oblicz <b>x</b> dla podanego <b>y</b>.
+        </div>
+      `;
+
+      let fnCounter = 1;
+      fnLevels.forEach(lvl => {
+        html += `
+          <div class="level-header">
+            <span class="badge ${lvl.badge}">${lvl.label}</span>
+            <strong>${lvl.title}</strong>
+          </div>
+          <p class="level-desc">${lvl.desc}</p>
+          <div class="task-grid wide">
+        `;
+        lvl.tasks.forEach(t => {
+          const isDone = doneSet.has(t.id);
+          html += `
+            <div class="task-card ${isDone ? "done" : ""}">
+              <div class="task-top">
+                <div class="task-num">Funkcja ${fnCounter++}</div>
+                <label class="check-label">
+                  <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone('${t.id}', this)" />
+                  Zrobione
+                </label>
+              </div>
+              <div class="math-expr">${t.eq}</div>
+              <ol class="sub-tasks" type="a">
+                <li>Doprowadź do postaci <b>y = ax + b</b> i wypisz <b>a</b> oraz <b>b</b>.</li>
+                <li>Narysuj wykres na kratkach.</li>
+                <li>Oblicz <b>y</b> dla <b>x = ${t.gx}</b>.</li>
+                <li>Oblicz <b>x</b> dla <b>y = ${t.gy}</b>.</li>
+              </ol>
+              <button class="ans-btn" onclick="toggleAns('${t.id}', this)">Pokaż rozwiązanie</button>
+              <div class="ans-box" id="ans-${t.id}">
+                <div class="ans-flex">
+                  <div class="ans-details">
+                    <p><b>a)</b> Postać: <b>${t.form}</b> &nbsp;|&nbsp; a = <b>${formatA(t.aNum, t.aDen)}</b>, b = <b>${t.b}</b></p>
+                    <p><b>b)</b> ${gridStepText(t.aNum, t.aDen, t.b)}</p>
+                    <p><b>c)</b> Dla x = ${t.gx} &rarr; <b>y = ${t.ey}</b></p>
+                    <p><b>d)</b> Dla y = ${t.gy} &rarr; <b>x = ${t.ex}</b></p>
+                  </div>
+                  ${renderGridSVG(t.aNum, t.aDen, t.b)}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      });
+      html += `</section>`;
+
+      document.getElementById("app").innerHTML = html;
+      updateProgress();
+    }
+
+    buildApp();
+  </script>
+</body>
+</html>
