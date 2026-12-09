@@ -1,9 +1,9 @@
 // Działanie bez internetu: najpierw sieć (żeby zawsze była najnowsza wersja), a bez sieci – kopia z pamięci.
-const CACHE = 'arytmetyka-v1';
+const CACHE = 'arytmetyka-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/main.js', 'js/state.js', 'js/levels.js', 'js/adaptive.js', 'js/choices.js', 'js/hints.js', 'js/sound.js',
-  'js/rewards.js', 'js/ui.js', 'js/flow.js', 'js/nav.js', 'js/sync.js',
+  'js/rewards.js', 'js/ladder.js', 'js/screens/free.js', 'js/ui.js', 'js/flow.js', 'js/nav.js', 'js/sync.js',
   'js/screens/common.js', 'js/screens/home.js', 'js/screens/train.js', 'js/screens/rewardsui.js',
   'js/screens/games.js', 'js/screens/stats.js', 'js/screens/profile.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

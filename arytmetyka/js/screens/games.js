@@ -1,7 +1,8 @@
 // Minigry: Ucieczka przed czasem (6 odpowiedzi), Sprint 60 s, Trzy życia.
-import { h, setScreen, sheet, numpad, bindKeys, confirmBox, floatText, pop, countUp, confetti, fmtSec, sfx, vibrate } from '../ui.js';
+import { h, fitProblem, setScreen, sheet, numpad, bindKeys, confirmBox, floatText, pop, countUp, confetti, fmtSec, sfx, vibrate } from '../ui.js';
 import { state, save } from '../state.js';
-import { GAME_TIERS, VARIANT_NAME, randomFrom } from '../levels.js';
+import { VARIANT_NAME } from '../levels.js';
+import { makeEngine, expectedMs, fmtStage, MAX_STAGE } from '../ladder.js';
 import { record } from '../adaptive.js';
 import { makeChoices } from '../choices.js';
 import { buildHint } from '../hints.js';
@@ -37,25 +38,28 @@ export function openGame(id, preferVariant) {
 
 // ---------- silnik gry ----------
 const CFG = {
-  escape: { choice: true, perTier: 6 },
-  sprint: { choice: false, perTier: 8 },
-  lives: { choice: false, perTier: 5 },
+  escape: { choice: true, near: 0.75 },
+  sprint: { choice: false, near: 0.65 },
+  lives: { choice: false, near: 0.7 },
 };
-const ESC_BONUS = [3, 3.5, 5, 7, 9];
-const ESC_START = 20, ESC_MAX = 30, ESC_PENALTY = 4;
+// Ucieczka: bonus czasu za dobrą odpowiedź zależy od trudności zadania
+// i maleje ze 100% do 10% w ciągu 5 minut gry – nie da się grać w nieskończoność.
+const ESC_START = 25, ESC_MAX = 45, ESC_PENALTY = 4, ESC_DECAY_S = 300;
+const escFactor = elapsed => Math.max(0.1, 1 - 0.9 * Math.min(1, elapsed / ESC_DECAY_S));
+const pointsFor = (stage, combo) => Math.round(10 * stage * (1 + Math.min(combo, 10) * 0.1));
 
 function runGame(id, variant) {
   const g = GAMES[id], cfg = CFG[id];
-  const tiers = GAME_TIERS[variant];
+  const eng = makeEngine(variant, { near: cfg.near, warmup: 6 });
   const xpBefore = state.xp, lvlBefore = levelInfo().level;
-  let tier = 0, tierCorrect = 0, score = 0, correct = 0, combo = 0, bestCombo = 0;
+  let score = 0, correct = 0, combo = 0, bestCombo = 0, elapsed = 0, shownStage = 1;
   let lives = 3, timeLeft = id === 'escape' ? ESC_START : 60;
   let cur = null, input = '', t0 = 0, locked = true, over = false, choiceEls = [];
   const mistakes = [];
-  const recentKeys = [];
 
   const scoreEl = h('b', { class: 'g-score' }, '0');
-  const tierEl = h('span', { class: 'g-tier' }, 'Poziom 1');
+  const tierEl = h('span', { class: 'g-tier' }, 'Trudność 1,0');
+  const factorEl = h('div', { class: 'g-factor' });
   const statusEl = h('div', { class: 'g-status' });
   const timeBar = h('i');
   const comboEl = h('div', { class: 'combo' });
@@ -66,6 +70,7 @@ function runGame(id, variant) {
       h('button', { class: 'x', onClick: () => askQuit() }, '✕'),
       h('div', { class: 'g-head' }, tierEl, scoreEl), statusEl),
     h('div', { class: 'bar time' }, timeBar),
+    id === 'escape' ? factorEl : null,
     comboEl, card, bottom);
   setScreen(root, { anim: 'up' });
 
@@ -97,15 +102,13 @@ function runGame(id, variant) {
     if (id === 'lives') timeBar.parentElement.style.visibility = 'hidden';
   }
 
-  function pickProblem() {
-    const lv = tiers[tier];
-    let p;
-    for (let i = 0; i < 12; i++) {
-      p = randomFrom(lv[Math.floor(Math.random() * lv.length)]);
-      if (!recentKeys.includes(p.key)) break;
-    }
-    recentKeys.push(p.key); if (recentKeys.length > 6) recentKeys.shift();
-    return { ...p };
+  function pickProblem() { return eng.next(); }
+
+  function drawStage() {
+    tierEl.textContent = `Trudność ${fmtStage(eng.cap)}`;
+    const st = eng.stageOf();
+    if (st > shownStage) { shownStage = st; banner(`Trudność ${st}!`); sfx.levelUp(); pop(tierEl, 'pop'); }
+    else if (st < shownStage) shownStage = st;
   }
 
   function nextQuestion() {
@@ -114,6 +117,7 @@ function runGame(id, variant) {
     card.className = 'qcard';
     card.innerHTML = '';
     card.append(h('div', { class: 'problem' }, h('span', {}, cur.text), h('span', { class: 'eq' }, '='), h('span', { class: 'q' }, '?')));
+    fitProblem(card, cur.ans);
     pop(card, 'q-in');
     if (cfg.choice) {
       const box = bottom.querySelector('.choices');
@@ -140,35 +144,31 @@ function runGame(id, variant) {
     locked = true;
     const ms = performance.now() - t0;
     if (!cfg.choice) record(cur, ok, ms);
+    eng.answer(cur, ok, ms);
     const r = el.getBoundingClientRect(), a = root.getBoundingClientRect();
     const fx = r.left - a.left + r.width / 2, fy = r.top - a.top - 6;
     card.querySelector('.q').textContent = cur.ans;
     if (ok) {
-      correct++; combo++; tierCorrect++; bestCombo = Math.max(bestCombo, combo);
-      let gain;
-      if (id === 'sprint') gain = 1;
-      else gain = 10 * (tier + 1) + Math.min(combo, 10) * 2;
+      correct++; combo++; bestCombo = Math.max(bestCombo, combo);
+      const gain = id === 'sprint' ? 1 : pointsFor(cur.stage, combo);
       score += gain;
       scoreEl.textContent = score; pop(scoreEl);
       el.classList.add('good'); card.classList.add('good');
       sfx.correct(combo); vibrate(12);
       if (id === 'escape') {
-        const b = ESC_BONUS[tier];
+        const b = Math.round(expectedMs(cur.stage, cur.op) / 1000 * 1.2 * escFactor(elapsed) * 10) / 10;
         timeLeft = Math.min(ESC_MAX, timeLeft + b);
-        floatText(`+${b.toString().replace('.', ',')} s`, fx, fy, 'time');
+        floatText(`+${b.toFixed(1).replace('.', ',')} s`, fx, fy, 'time');
+        setTimeout(() => floatText(`+${gain}`, scoreEl.getBoundingClientRect().left - a.left + 20, 40, 'xp'), 120);
       } else floatText(`+${gain}`, fx, fy, 'xp');
       comboEl.innerHTML = combo >= 3 ? `<span class="flame">🔥</span>${combo}` : '';
       if (combo >= 3) pop(comboEl);
-      if (tierCorrect >= cfg.perTier && tier < tiers.length - 1) {
-        tier++; tierCorrect = 0;
-        tierEl.textContent = `Poziom ${tier + 1}`; pop(tierEl, 'pop');
-        banner(`Poziom ${tier + 1}!`);
-        sfx.levelUp();
-      }
+      drawStage();
       setTimeout(nextQuestion, cfg.choice ? 260 : 330);
     } else {
       combo = 0; comboEl.innerHTML = '';
       mistakes.push(cur);
+      drawStage();
       el.classList.add('bad'); pop(el, 'shake'); card.classList.add('bad');
       sfx.wrong(); vibrate([30, 40, 30]);
       if (cfg.choice) {
@@ -198,8 +198,10 @@ function runGame(id, variant) {
   function loop(now) {
     if (over) return;
     const dt = Math.min(0.25, (now - last) / 1000); last = now; // po powrocie do karty nie zabieraj czasu
+    if (!paused && id === 'lives') elapsed += dt;
     if (!paused && id !== 'lives') {
-      timeLeft -= dt;
+      timeLeft -= dt; elapsed += dt;
+      if (id === 'escape') factorEl.textContent = `Czas za dobrą odpowiedź: ${Math.round(escFactor(elapsed) * 100)}%`;
       const max = id === 'escape' ? ESC_MAX : 60;
       timeBar.style.width = Math.max(0, timeLeft / max * 100) + '%';
       root.classList.toggle('hurry', timeLeft < 5);
@@ -245,13 +247,15 @@ function runGame(id, variant) {
     addXp(xpGain);
     const achs = checkAchievements();
     save(); afterSession();
-    setTimeout(() => gameOver({ id, variant, score, correct, bestCombo, oldBest, rankUp, rank: st.rank, xp: state.xp - xpBefore, lvlBefore, achs, mistakes }), 700);
+    st.peak = Math.max(st.peak || 0, eng.peak);
+    save();
+    setTimeout(() => gameOver({ id, variant, score, correct, bestCombo, oldBest, rankUp, rank: st.rank, xp: state.xp - xpBefore, lvlBefore, achs, mistakes, peak: eng.peak, secs: Math.round(elapsed) }), 700);
   }
 
   countdown();
 }
 
-function gameOver({ id, variant, score, correct, bestCombo, oldBest, rankUp, rank, xp, lvlBefore, achs, mistakes }) {
+function gameOver({ id, variant, score, correct, bestCombo, oldBest, rankUp, rank, xp, lvlBefore, achs, mistakes, peak, secs }) {
   const g = GAMES[id];
   const record = score > oldBest && oldBest > 0;
   const first = oldBest === 0 && score > 0;
@@ -267,7 +271,7 @@ function gameOver({ id, variant, score, correct, bestCombo, oldBest, rankUp, ran
     nextRank ? h('p', { class: 'next-goal' }, `Do rangi ${RANKS[rank + 1].name}: ${nextRank} ${g.unit}`) : h('p', { class: 'next-goal' }, 'Najwyższa ranga zdobyta! 👑'),
     h('div', { class: 'tiles' },
       h('div', { class: 'tile' }, h('small', {}, 'Dobre'), h('b', {}, correct)),
-      h('div', { class: 'tile' }, h('small', {}, 'Najlepsza seria'), h('b', {}, bestCombo)),
+      h('div', { class: 'tile' }, h('small', {}, 'Max trudność'), h('b', {}, fmtStage(peak))),
       h('div', { class: 'tile gold' }, h('small', {}, 'Zdobyte XP'), h('div', {}, '+', xpEl))),
     uniq.length ? h('div', { class: 'mistakes' }, h('small', {}, 'Do poćwiczenia (kliknij, żeby zobaczyć jak):'),
       h('div', { class: 'chips' }, ...uniq.slice(0, 10).map(m => h('button', { class: 'chip', onClick: () => hintSheet(m) }, `${m.text} = ${m.ans}`)))) : null,
@@ -288,4 +292,5 @@ export function hintSheet(p) {
     h('div', { class: 'hint-head' }, h('div', { class: 'problem small' }, h('span', {}, p.text), h('span', { class: 'eq' }, '='), h('span', { class: 'q good' }, p.ans))),
     hint.visual ? h('div', { class: 'visual', html: hint.visual }) : null,
     h('ol', { class: 'steps' }, ...hint.steps.map((s, i) => h('li', { html: s, style: { animationDelay: (0.1 + i * 0.35) + 's' } })))));
+  requestAnimationFrame(() => fitProblem(document.querySelector('.sheet .qcard')));
 }

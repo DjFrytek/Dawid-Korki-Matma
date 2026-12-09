@@ -2,24 +2,33 @@
 import { state, todayStr, OPS } from './state.js';
 import { LEVELS, poolOf, randomFrom, TRACKS } from './levels.js';
 
-// Progi czasu (dziesiąte części sekundy) dla "opanowane" i "złote".
-const FAST = { add: 30, sub: 35, mul: 40, div: 45 };
-const GOLD = { add: 20, sub: 22, mul: 25, div: 28 };
+// Progi czasu (dziesiąte części sekundy): mediana poniżej progu = "szybko".
+const FAST = { add: 40, sub: 50, mul: 50, div: 60 };
+const GOLD_RUN = 8; // tyle dobrych z rzędu (i szybko) daje złoto – na zawsze
 
 export const M = { NEW: 0, LEARN: 1, GOOD: 2, MASTER: 3, GOLD: 4 };
 export const M_NAME = ['Nowe', 'Ćwiczone', 'Dobrze', 'Opanowane', 'Złote'];
+export const GOLD_NEED = GOLD_RUN;
 
 function med(a) { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 
 export function mastery(key, st = state) {
   const f = st.facts[key];
   if (!f || !f.h) return M.NEW;
+  if (f.g) return M.GOLD; // złote już się nie cofa
   const op = key.split(':')[0];
   const h = f.h, t = f.t || [];
-  if (h.length >= 5 && h.slice(-5) === '11111' && med(t.slice(-5)) <= GOLD[op]) return M.GOLD;
   if (h.length >= 3 && h.slice(-3) === '111' && med(t.slice(-3)) <= FAST[op]) return M.MASTER;
   if (h.length >= 2 && h.slice(-2) === '11') return M.GOOD;
   return M.LEARN;
+}
+
+// Ile dobrych z rzędu ma działanie (do paska postępu do złota).
+export function runOf(key, st = state) {
+  const f = st.facts[key];
+  if (!f) return 0;
+  if (f.r != null) return f.r;
+  const m = (f.h || '').match(/1*$/); return m ? m[0].length : 0;
 }
 
 // Zapis jednej próby (tylko odpowiedzi wpisywane – czas jest wtedy miarodajny).
@@ -43,9 +52,11 @@ export function record(problem, ok, ms, { trackFact = true } = {}) {
   if (trackFact && isTracked(problem)) {
     const before = mastery(problem.key);
     const f = s.facts[problem.key] || (s.facts[problem.key] = { h: '', t: [], s: 0 });
-    f.h = (f.h + (ok ? '1' : '0')).slice(-6);
-    f.t = [...f.t, ok ? ds : 300].slice(-6);
+    f.r = ok ? runOf(problem.key) + 1 : 0;
+    f.h = (f.h + (ok ? '1' : '0')).slice(-GOLD_RUN);
+    f.t = [...f.t, ok ? ds : 300].slice(-GOLD_RUN);
     f.s = s.totals.answers;
+    if (!f.g && f.r >= GOLD_RUN && med(f.t.slice(-GOLD_RUN)) <= FAST[problem.op]) f.g = 1;
     const after = mastery(problem.key);
     return { before, after };
   }

@@ -17,14 +17,15 @@ export const TITLES = [
 ];
 export function titleFor(level) { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (level >= l) t = n; return t; }
 
+// c/d = kolor główny, bg = tło, sf = powierzchnie, ln = linie, pat = wzór w tle
 export const THEMES = [
-  { id: 'indygo', name: 'Indygo', lvl: 1, c: '#5b6cf0', d: '#4352cc' },
-  { id: 'ocean', name: 'Ocean', lvl: 2, c: '#1ea7e1', d: '#1384b5' },
-  { id: 'las', name: 'Las', lvl: 4, c: '#2fae60', d: '#22884a' },
-  { id: 'malina', name: 'Malina', lvl: 6, c: '#e8457a', d: '#c22d5e' },
-  { id: 'fiolet', name: 'Fiolet', lvl: 9, c: '#9a5cf0', d: '#7a3ed1' },
-  { id: 'noc', name: 'Noc', lvl: 12, c: '#7c8cff', d: '#5a69d6', dark: true },
-  { id: 'zloto', name: 'Złoto', lvl: 18, c: '#e0a100', d: '#b58200' },
+  { id: 'indygo', name: 'Indygo', lvl: 1, c: '#5b6cf0', d: '#4352cc', bg: '#ffffff', sf: '#f6f7fb', ln: '#e5e7ef', pat: '' },
+  { id: 'ocean', name: 'Ocean', lvl: 2, c: '#1ea7e1', d: '#1384b5', bg: '#f2faff', sf: '#e4f4fd', ln: '#cfe8f6', pat: 'waves' },
+  { id: 'las', name: 'Las', lvl: 4, c: '#2fae60', d: '#22884a', bg: '#f3fbf5', sf: '#e5f5ea', ln: '#cfe9d7', pat: 'dots' },
+  { id: 'malina', name: 'Malina', lvl: 6, c: '#e8457a', d: '#c22d5e', bg: '#fff5f8', sf: '#fde7ee', ln: '#f6d0dc', pat: 'hearts' },
+  { id: 'fiolet', name: 'Fiolet', lvl: 9, c: '#9a5cf0', d: '#7a3ed1', bg: '#f8f4ff', sf: '#efe7fd', ln: '#e0d3f7', pat: 'stars' },
+  { id: 'noc', name: 'Noc', lvl: 12, c: '#7c8cff', d: '#5a69d6', dark: true, pat: 'stars' },
+  { id: 'zloto', name: 'Złoto', lvl: 18, c: '#e0a100', d: '#b58200', bg: '#fffbf0', sf: '#fdf3d8', ln: '#f3e2b0', pat: 'stars' },
 ];
 export const AVATARS = [
   ['🙂', 1], ['🐱', 1], ['🐶', 2], ['🦊', 3], ['🐼', 4], ['🐸', 5], ['🐯', 6], ['🦁', 7], ['🐙', 8],
@@ -36,7 +37,13 @@ export function applyTheme() {
   const r = document.documentElement;
   r.style.setProperty('--primary', th.c);
   r.style.setProperty('--primary-d', th.d);
+  for (const [k, v] of [['--bg', th.bg], ['--surface', th.sf], ['--line', th.ln]]) {
+    if (v && !th.dark) r.style.setProperty(k, v); else r.style.removeProperty(k);
+  }
   r.dataset.dark = th.dark ? '1' : '';
+  r.dataset.pat = th.pat || '';
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = th.dark ? '#161827' : (th.bg || '#ffffff');
 }
 
 // ---------- gwiazdki ----------
@@ -59,16 +66,16 @@ export function isUnlocked(levelId) {
 // ---------- minigry ----------
 export const GAMES = {
   escape: {
-    id: 'escape', name: 'Ucieczka przed czasem', icon: '⏳', desc: 'Czas ucieka! Wybierz dobry wynik z 6. Dobra odpowiedź dodaje czasu.',
-    needStars: 2, ranks: [100, 250, 500, 850, 1300], unit: 'pkt',
+    id: 'escape', name: 'Ucieczka przed czasem', icon: '⏳', desc: 'Czas ucieka! Wybierz dobry wynik z 6. Trudniejsze zadania dają więcej czasu i punktów, błąd obniża trudność. Z każdą minutą dobra odpowiedź daje mniej czasu.',
+    needStars: 2, ranks: [200, 500, 1000, 1800, 3000], unit: 'pkt',
   },
   sprint: {
-    id: 'sprint', name: 'Sprint 60 s', icon: '⚡', desc: 'Ile zadań zdążysz rozwiązać w minutę? Wpisujesz wynik.',
-    needStars: 5, ranks: [10, 16, 22, 28, 35], unit: 'zadań',
+    id: 'sprint', name: 'Sprint 60 s', icon: '⚡', desc: 'Ile zadań zdążysz rozwiązać w minutę? Wpisujesz wynik. Dobre odpowiedzi podnoszą trudność, błędy ją obniżają.',
+    needStars: 5, ranks: [8, 11, 14, 17, 20], unit: 'zadań',
   },
   lives: {
-    id: 'lives', name: 'Trzy życia', icon: '❤️', desc: 'Grasz, dopóki masz serca. Zadania robią się coraz trudniejsze.',
-    needStars: 9, ranks: [100, 250, 500, 900, 1500], unit: 'pkt',
+    id: 'lives', name: 'Trzy życia', icon: '❤️', desc: 'Grasz, dopóki masz serca. Dobre odpowiedzi podnoszą trudność, a trudniejsze zadania dają więcej punktów.',
+    needStars: 9, ranks: [150, 400, 800, 1400, 2200], unit: 'pkt',
   },
 };
 export const RANKS = [
@@ -91,7 +98,7 @@ export function variantUnlocked(v) {
   return st('A3') >= 1 && st('B3') >= 1;
 }
 export function variantNeed(v) {
-  return { as: 'Zdobądź gwiazdkę w „Dodawanie do 10”', md: 'Zdobądź gwiazdkę w „Mnożenie przez 1, 2, 5, 10”', mix: 'Gwiazdka w „Dodawanie przez 10” i „Mnożenie przez 3 i 4”' }[v];
+  return { as: 'Zdobądź gwiazdkę w „Dodawanie do 10”', md: 'Zdobądź gwiazdkę w „Mnożenie przez 1, 2, 5, 10”', mix: 'Gwiazdka w „Dodawanie do 20” i „Mnożenie przez 3 i 4”' }[v];
 }
 
 // ---------- osiągnięcia ----------

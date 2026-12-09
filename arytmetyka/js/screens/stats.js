@@ -1,9 +1,10 @@
 // Postępy: dzień dzisiejszy (mediana), ostatnie 20 odpowiedzi, mapy opanowania, wykres dni, rekordy.
 import { h, setScreen, toast, fmtSec, pct } from '../ui.js';
 import { state as liveState, todayStr, OPS, OP_SYMBOL, OP_NAME } from '../state.js';
-import { mastery, M_NAME, dayStats, recentAcc } from '../adaptive.js';
+import { mastery, M_NAME, M, dayStats, recentAcc, runOf, GOLD_NEED } from '../adaptive.js';
 import { GAMES, RANKS, levelInfo, starsTotal, titleFor } from '../rewards.js';
 import { VARIANT_NAME, mk } from '../levels.js';
+import { MODE_NAME, MODE_ICON, fmtStage } from '../ladder.js';
 import { register, go } from '../nav.js';
 import { page } from './common.js';
 
@@ -61,7 +62,7 @@ export function statsView(st, { preview = false, onRefresh } = {}) {
         const m = mastery(p.key, st); counts[m]++;
         const f = st.facts[p.key];
         grid.append(h('button', {
-          class: `cell m${m}`, onClick: () => toast(h('div', {}, h('b', {}, `${p.text} = ${p.ans}`), ` · ${M_NAME[m]}`, f && f.t && f.t.length ? ` · ostatnio ${fmtSec(f.t[f.t.length - 1])}` : '')),
+          class: `cell m${m}`, onClick: () => toast(h('div', {}, h('b', {}, `${p.text} = ${p.ans}`), ` · ${M_NAME[m]}`, f && f.t && f.t.length ? ` · ostatnio ${fmtSec(f.t[f.t.length - 1])}` : '', m > M.NEW && m < M.GOLD ? ` · do złota: ${Math.min(runOf(p.key, st), GOLD_NEED)}/${GOLD_NEED} z rzędu` : '')),
         }));
       }
     }
@@ -71,6 +72,7 @@ export function statsView(st, { preview = false, onRefresh } = {}) {
       h('div', { class: 'seg' }, ...OPS.map(op => h('button', { class: mapOp === op ? 'on' : '', onClick: () => { mapOp = op; drawMap(); } }, OP_SYMBOL[op]))),
       grid,
       h('small', { class: 'muted center block' }, axis),
+      h('small', { class: 'muted center block' }, `Opanowane: 3 dobre z rzędu i szybko. Złote: ${GOLD_NEED} dobrych z rzędu – zostaje na zawsze.`),
       h('div', { class: 'legend' }, ...[4, 3, 2, 1, 0].map(m => h('span', {}, h('i', { class: `cell m${m}` }), `${M_NAME[m]} ${counts[m]}`))));
   };
   drawMap();
@@ -87,6 +89,12 @@ export function statsView(st, { preview = false, onRefresh } = {}) {
           h('b', {}, s ? `${s.best}` : '–'), s && s.rank ? h('span', { class: `rank-chip ${RANKS[s.rank].cls}` }, `${RANKS[s.rank].icon} ${RANKS[s.rank].name}`) : null);
       })))));
 
+  const trainBox = h('section', { class: 'card' }, h('h3', {}, 'Trenuj: rekordy trudności'),
+    h('div', { class: 'grec-row four' }, ...['add', 'sub', 'mul', 'div', 'as', 'md', 'mix'].map(m => {
+      const r = (st.train || {})[m];
+      return h('div', { class: 'grec-cell' }, h('small', { class: 'muted' }, `${MODE_ICON[m]} ${MODE_NAME[m]}`), h('b', {}, r ? fmtStage(r.best) : '–'), r ? h('small', { class: 'muted' }, `${r.answers} zadań`) : null);
+    })));
+
   const li = levelInfo(st.xp);
   const header = preview ? h('section', { class: 'card preview-head' },
     h('h3', {}, `Podgląd: ${st.profile.name || 'uczeń'} ${st.profile.avatar}`),
@@ -94,7 +102,7 @@ export function statsView(st, { preview = false, onRefresh } = {}) {
     h('p', { class: 'muted small' }, `Ostatnia zmiana: ${new Date(st.updated).toLocaleString('pl-PL')}`),
     onRefresh ? h('button', { class: 'btn btn-ghost', onClick: onRefresh }, 'Odśwież') : null) : null;
 
-  return [header, todayBox, opsBox, mapBox, chartBox, gamesBox];
+  return [header, todayBox, opsBox, mapBox, chartBox, trainBox, gamesBox];
 }
 
 function chart(st) {

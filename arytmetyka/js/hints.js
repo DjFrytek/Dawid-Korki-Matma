@@ -34,15 +34,22 @@ function dotGrid(rows, cols, { split = 0, splitCol = 0, crossCol = -1, cls2 = 'd
 function hintAdd(a, b, s) {
   if (a <= 10 && b <= 10) {
     if (s <= 10) {
-      const steps = [`Masz ${A(a)} i dokładasz ${B(b)}.`];
-      if (Math.min(a, b) <= 3) {
-        const big = Math.max(a, b), small = Math.min(a, b);
+      const big = Math.max(a, b), small = Math.min(a, b);
+      const visual = tenFrames([...Array(a).fill('a'), ...Array(b).fill('b')]);
+      if (s === 10) {
+        return { steps: [`${A(a)} i ${B(b)} to para, która razem daje pełną dziesiątkę.`, `Zobacz: ramka jest cała wypełniona.`, `Warto zapamiętać pary do 10: 1+9, 2+8, 3+7, 4+6, 5+5.`, `${a} + ${b} = ${R(10)}`], visual };
+      }
+      if (small <= 3) {
         const seq = Array.from({ length: small }, (_, i) => big + i + 1);
-        steps.push(`Zacznij od większej liczby ${A(big)} i policz dalej ${B(small)}: ${seq.join(', ')}.`);
-      } else steps.push(`Policz wszystkie kropki razem.`);
-      steps.push(`${a} + ${b} = ${R(s)}`);
-      return { steps, visual: tenFrames([...Array(a).fill('a'), ...Array(b).fill('b')]) };
+        return { steps: [`Zacznij od większej liczby ${A(big)}.`, `Policz dalej ${B(small)} ${small === 1 ? 'krok' : 'kroki'}: ${seq.join(', ')}.`, `${a} + ${b} = ${R(s)}`], visual };
+      }
+      if (a === b) {
+        return { steps: [`Dwie takie same liczby to podwojenie.`, `${a} + ${a} to dwa razy po ${a}, czyli tyle co 2 × ${a}.`, `${a} + ${a} = ${R(s)}`], visual };
+      }
+      // prawie podwojenie, np. 4 + 5 = 4 + 4 + 1
+      return { steps: [`${A(a)} + ${B(b)} to prawie podwojenie.`, `${small} + ${small} = ${X(2 * small)}`, `${big} to o ${big - small} więcej niż ${small}, więc dodaj jeszcze ${big - small}.`, `${2 * small} + ${big - small} = ${R(s)}`], visual };
     }
+    if (a === 10 && b === 10) return { steps: [`Dwie pełne dziesiątki.`, `10 + 10 = ${R(20)}`], visual: tenFrames(Array(20).fill('a')) };
     if (a === 10 || b === 10) {
       const o = a === 10 ? b : a;
       return { steps: [`Dziesięć i jeszcze ${B(o)}.`, `1 dziesiątka i ${o} jedności to ${R(10 + o)}.`, `${a} + ${b} = ${R(s)}`], visual: tenFrames([...Array(10).fill('a'), ...Array(o).fill('b')]) };
@@ -85,6 +92,27 @@ function hintAdd(a, b, s) {
 // ---------- odejmowanie ----------
 function hintSub(c, b, r) {
   if (c <= 20 && b <= 10) {
+    const crosses = c > 10 && b > c - 10;
+    if (b === 10 && c > 10) {
+      return { steps: [`${A(c)} to 1 dziesiątka i ${c - 10} jedności.`, `Odejmujesz ${B(10)}, czyli zabierasz całą dziesiątkę.`, `Zostają jedności: ${R(r)}.`], visual: tenFrames([...Array(10).fill('x'), ...Array(c - 10).fill('a')]) };
+    }
+    if (r === 10 && c > 10) {
+      return { steps: [`${A(c)} to 1 dziesiątka i ${c - 10} jedności.`, `Odejmujesz ${B(b)}, czyli zabierasz wszystkie jedności.`, `Zostaje pełna dziesiątka: ${R(10)}.`], visual: tenFrames([...Array(10).fill('a'), ...Array(b).fill('x')]) };
+    }
+    if (r <= 3 && b >= 4) { // liczby blisko siebie: doliczanie
+      const seq = Array.from({ length: r }, (_, i) => b + i + 1);
+      return {
+        steps: [`${A(c)} i ${B(b)} są blisko siebie.`, `Zacznij od ${b} i doliczaj do ${c}: ${seq.join(', ')}.`, `To ${R(r)} ${r === 1 ? 'krok' : 'kroki'}, więc ${c} − ${b} = ${R(r)}.`, `Sprawdzenie: ${b} + ${r} = ${c} ✓`],
+        visual: tenFrames([...Array(r).fill('a'), ...Array(b).fill('x')]),
+      };
+    }
+    if (b <= 3 && !crosses) { // małe odejmowanie: cofanie się
+      const seq = Array.from({ length: b }, (_, i) => c - i - 1);
+      return {
+        steps: [`Zacznij od ${A(c)} i cofnij się o ${B(b)}.`, `${c} → ${seq.join(', ')}`, `${c} − ${b} = ${R(r)}`],
+        visual: tenFrames([...Array(r).fill('a'), ...Array(b).fill('x')]),
+      };
+    }
     if (c <= 10) {
       return {
         steps: [`Masz ${A(c)} kropek.`, `Zabierz ${B(b)} (przekreślone).`, `Zostaje ${R(r)}.`, `Sprawdzenie: ${r} + ${b} = ${c} ✓`],
@@ -151,7 +179,9 @@ function hintMul(a, b, p) {
       steps = [intro, `Razy 2 to podwojenie: ${o} + ${o} = ${R(p)}.`];
     } else if (has(5)) {
       const o = other(5);
-      steps = [intro, `Razy 5 to połowa z razy 10.`, `${o} × 10 = ${X(o * 10)}`, `Połowa z ${o * 10} to ${R(p)}.`];
+      const seq = Array.from({ length: o }, (_, i) => 5 * (i + 1));
+      steps = [intro, `Licz piątkami ${o} ${o === 1 ? 'raz' : 'razy'}: ${seq.join(', ')}.`, `${a} × ${b} = ${R(p)}`];
+      if (o % 2 === 0) steps.splice(2, 0, `Albo szybciej: ${o} × 10 = ${o * 10}, a połowa z tego to ${p}.`);
     } else if (has(9)) {
       const o = other(9);
       steps = [`${o} × 9: weź ${o} × 10 i zabierz jedno ${o}.`, `${o} × 10 = ${X(o * 10)}`, `${o * 10} − ${o} = ${R(p)}`];
@@ -195,6 +225,15 @@ function hintMul(a, b, p) {
 function hintDiv(c, b, q) {
   if (q <= 10 && b <= 10) {
     const visual = dotGrid(b, q); // każda kolumna to jedna grupa po b
+    const check = `Sprawdzenie: ${q} × ${b} = ${c} ✓`;
+    if (b === 1) return { steps: [`Dzielenie przez 1 niczego nie zmienia.`, `${c} : 1 = ${R(c)}`], visual: null };
+    if (q === 1) return { steps: [`${A(c)} mieści się w ${B(c)} dokładnie raz.`, `Każda liczba podzielona przez samą siebie daje 1.`, `${c} : ${b} = ${R(1)}`], visual: null };
+    if (b === 10) return { steps: [`Przy dzieleniu przez 10 skreślamy zero na końcu.`, `${c} → ${R(q)}`, check], visual: null };
+    if (b === 2) return { steps: [`Dzielenie przez 2 to połowa: dzielimy na 2 równe części.`, `Szukamy liczby, która dodana do siebie daje ${c}.`, `${q} + ${q} = ${c}, więc połowa z ${c} to ${R(q)}.`], visual: dotGrid(2, q) };
+    if (b === 5) {
+      const seq = Array.from({ length: q }, (_, i) => (i + 1) * 5);
+      return { steps: [`${A(c)} : 5 – ile piątek mieści się w ${c}?`, `Licz piątkami aż do ${c}: ${seq.join(', ')}.`, `To ${R(q)} ${q >= 2 && q <= 4 ? 'piątki' : 'piątek'}, więc ${c} : 5 = ${R(q)}.`, check], visual };
+    }
     if (q <= 5) {
       const seq = Array.from({ length: q }, (_, i) => (i + 1) * b);
       return { steps: [`${A(c)} : ${B(b)} – ile razy ${b} mieści się w ${c}?`, `Licz co ${b} (kolumna po kolumnie): ${seq.join(', ')}.`, `To ${R(q)} razy, więc ${c} : ${b} = ${R(q)}.`, `Sprawdzenie: ${q} × ${b} = ${c} ✓`], visual };

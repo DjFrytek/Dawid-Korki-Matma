@@ -25,6 +25,7 @@ export function freshState() {
     days: {},        // 'YYYY-MM-DD' -> { add: {n, ok, t:[ds]}, ... }
     recent: { add: '', sub: '', mul: '', div: '' }, // ostatnie 20 wyników '1'/'0'
     games: {},       // 'escape:as' -> { best, rank, plays }
+    train: {},       // tryb Trenuj: 'add' -> { best, plays, answers }
     ach: {},         // id -> timestamp
     totals: { answers: 0, correct: 0, streak: 0, bestStreak: 0, fastStreak: 0, sessions: 0, hints: 0, perfect: 0 },
     flow: { lastTrack: 'B', sinceGame: 0 },

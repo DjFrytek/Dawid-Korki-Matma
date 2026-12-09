@@ -8,6 +8,8 @@ import { go, register } from '../nav.js';
 import { page } from './common.js';
 import { startTraining } from './train.js';
 import { openGame } from './games.js';
+import { openTrain, trainRecord } from './free.js';
+import { MODE_NAME, MODE_ICON, fmtStage } from '../ladder.js';
 
 const stars = id => (state.levels[id] || {}).stars || 0;
 const starRow = (n, cls = '') => h('span', { class: `stars ${cls}` }, starIcon(n >= 1), starIcon(n >= 2), starIcon(n >= 3));
@@ -43,7 +45,7 @@ function homeScreen() {
       h('div', { class: 'tc-icon' }, t.icon),
       h('div', { class: 'tc-body' },
         h('b', {}, t.name),
-        h('small', { class: 'muted' }, `Poziom ${Math.min(done + 1, t.levels.length)} z ${t.levels.length}`),
+        h('small', { class: 'muted' }, `Zaliczone: ${done} z ${t.levels.length}`),
         h('div', { class: 'bar' }, h('i', { style: { width: (got / total * 100) + '%' } }))),
       h('div', { class: 'tc-stars' }, starIcon(true, 'sm'), `${got}/${total}`));
   });
@@ -62,12 +64,23 @@ function homeScreen() {
   const rev = weak >= 4 ? h('button', { class: 'rev-card', onClick: () => startTraining('REV') },
     h('span', {}, '↻'), h('div', {}, h('b', {}, 'Powtórka słabych działań'), h('small', { class: 'muted' }, `${weak} do utrwalenia`))) : null;
 
+  const trains = ['add', 'sub', 'mul', 'div', 'as', 'md', 'mix'].map(m => {
+    const r = trainRecord(m);
+    return h('button', { class: `train-tile t-${m}`, onClick: () => { sfx.whoosh(); openTrain(m); } },
+      h('span', { class: 'tt-ic' }, MODE_ICON[m]),
+      h('small', {}, MODE_NAME[m]),
+      r.best ? h('span', { class: 'tt-rec' }, `⚡ ${fmtStage(r.best)}`) : null);
+  });
+
   setScreen(page('home',
     h('h2', { class: 'hello' }, hello()),
     cont,
     h('h3', { class: 'section' }, 'Ścieżki'),
     h('div', { class: 'tracks' }, ...tracks),
     rev,
+    h('h3', { class: 'section' }, 'Trenuj'),
+    h('p', { class: 'muted small sec-sub' }, 'Ćwicz, ile chcesz. Zaczynasz od łatwych, a trudność rośnie razem z Tobą.'),
+    h('div', { class: 'trains' }, ...trains),
     h('h3', { class: 'section' }, 'Minigry'),
     h('div', { class: 'games' }, ...games),
   ));

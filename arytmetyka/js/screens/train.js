@@ -1,5 +1,5 @@
 // Trening na poziomie: wpisywanie wyniku, podpowiedź po błędzie, powtórka błędnych, podsumowanie.
-import { h, setScreen, numpad, bindKeys, confirmBox, floatText, pop, countUp, confetti, starIcon, toast, fmtSec, sfx, vibrate } from '../ui.js';
+import { h, fitProblem, setScreen, numpad, bindKeys, confirmBox, floatText, pop, countUp, confetti, starIcon, toast, fmtSec, sfx, vibrate } from '../ui.js';
 import { state, save, median } from '../state.js';
 import { LEVELS, TRACKS } from '../levels.js';
 import { makePicker, record, M, M_NAME } from '../adaptive.js';
@@ -75,6 +75,7 @@ function runTraining(levelId) {
     card.append(...[
       isRetry ? h('div', { class: 'retry-tag' }, '↻ Jeszcze raz') : null,
       h('div', { class: 'problem' }, h('span', {}, cur.text), h('span', { class: 'eq' }, '='), h('span', { class: 'q' }, '?'))].filter(Boolean));
+    fitProblem(card, cur.ans);
     pop(card, 'q-in');
     prompt.textContent = '';
     ansBox.className = 'answer empty';
@@ -133,6 +134,7 @@ function runTraining(levelId) {
         h('div', { class: 'problem small' }, h('span', {}, cur.text), h('span', { class: 'eq' }, '='), h('span', { class: 'q good' }, cur.ans))),
       ...(hint.visual ? [h('div', { class: 'visual', html: hint.visual })] : []),
       steps);
+    fitProblem(card);
     pop(card, 'q-in');
     root.classList.add('hinting');
     [...steps.children].forEach((li, i) => setTimeout(() => { if (li.isConnected) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, (0.25 + i * 0.45) * 1000));

@@ -7,7 +7,11 @@ export function h(tag, attrs = {}, ...children) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'html') el.innerHTML = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      for (const [sk, sv] of Object.entries(v)) {
+        if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv;
+      }
+    }
     else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
     else el.setAttribute(k, v === true ? '' : v);
   }
@@ -139,12 +143,28 @@ export function confetti({ count = 90, gold = false } = {}) {
   requestAnimationFrame(frame);
 }
 
+// Dopasuj wielkość zadania do szerokości (z miejscem na wynik), żeby się zmniejszało, a nie łamało.
+export function fitProblem(card, ans) {
+  for (const el of card.querySelectorAll('.problem')) {
+    const q = el.querySelector('.q');
+    const keep = q ? q.textContent : null;
+    if (q && ans != null && keep === '?') q.textContent = ans;
+    el.style.fontSize = '';
+    const max = (card.clientWidth || card.parentElement?.clientWidth || 320) - 28;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > max && size > 18) { size -= 2; el.style.fontSize = size + 'px'; }
+    if (q) q.textContent = keep;
+  }
+}
+window.addEventListener('resize', () => document.querySelectorAll('.qcard').forEach(c => fitProblem(c)));
+
 export function pop(el, cls = 'pop') {
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
 }
 
 export function starIcon(filled, cls = '') {
-  return h('span', { class: `star ${filled ? 'on' : ''} ${cls}`, html: '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>' });
+  const d = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z';
+  return h('span', { class: `star ${filled ? 'on' : ''} ${cls}`, html: `<svg viewBox="0 0 24 24"><path class="s-base" d="${d}"/><path class="s-shine" d="${d}"/></svg>` });
 }
 
 export function fmtSec(ds) { return ds == null ? '–' : (ds / 10).toFixed(1).replace('.', ',') + ' s'; }

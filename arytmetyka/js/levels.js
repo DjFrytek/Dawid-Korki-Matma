@@ -76,8 +76,8 @@ export const TRACKS = {
     levels: [
       { id: 'A1', name: 'Dodawanie do 10', ex: '4 + 5', pool: () => addPool((a, b) => a + b <= 10), fast: 3000 },
       { id: 'A2', name: 'Odejmowanie do 10', ex: '9 − 4', pool: () => subPool(c => c <= 10), fast: 3000 },
-      { id: 'A3', name: 'Dodawanie przez 10', ex: '8 + 6', pool: () => addPool((a, b) => a + b > 10 && a < 10 && b < 10), fast: 3500, review: ['A1'] },
-      { id: 'A4', name: 'Odejmowanie przez 10', ex: '14 − 6', pool: () => subPool((c, b, r) => c > 10 && b < 10 && r < 10), fast: 3500, review: ['A2', 'A3'] },
+      { id: 'A3', name: 'Dodawanie do 20', ex: '8 + 6', pool: () => addPool((a, b) => a + b > 10), fast: 3500, review: ['A1'] },
+      { id: 'A4', name: 'Odejmowanie do 20', ex: '14 − 6', pool: () => subPool(c => c > 10), fast: 3500, review: ['A2', 'A3'] },
       { id: 'A5', name: 'Dwucyfrowe ± jednocyfrowe', ex: '47 + 8', gen: genAddSub1, fast: 6000, op: ['add', 'sub'] },
       { id: 'A6', name: 'Dwucyfrowe ± dwucyfrowe', ex: '47 + 38', gen: genAddSub2, fast: 9000, op: ['add', 'sub'] },
       { id: 'A7', name: 'Wyniki w setkach', ex: '86 + 57', gen: genAddSub3, fast: 12000, op: ['add', 'sub'] },

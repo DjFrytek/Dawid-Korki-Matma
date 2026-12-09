@@ -17,6 +17,21 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="goldBase" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffe27a"/><stop offset=".45" stop-color="#f5bd2a"/><stop offset="1" stop-color="#c7850a"/>
+      </linearGradient>
+      <linearGradient id="goldShine" x1="0" y1="0" x2="1" y2=".4">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".95"/>
+        <stop offset=".58" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0; 1.2 0; 1.2 0" keyTimes="0; .55; 1" dur="2.8s" repeatCount="indefinite"/>
+      </linearGradient>
+    </defs>
+  </svg>
   <div id="app"></div>
   <noscript>Ta aplikacja wymaga włączonego JavaScriptu.</noscript>
   <script type="module" src="js/main.js"></script>
