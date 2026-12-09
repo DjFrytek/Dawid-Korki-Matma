@@ -88,9 +88,14 @@ export function statsView(st, { preview = false, onRefresh } = {}) {
       })))));
 
   const trainBox = h('section', { class: 'card' }, h('h3', {}, 'Trenuj: rekordy trudności'),
-    h('div', { class: 'grec-row four' }, ...['add', 'sub', 'mul', 'div', 'as', 'md', 'mix'].map(m => {
+    h('div', { class: 'trec-grid' }, ...['add', 'sub', 'mul', 'div', 'as', 'md', 'mix'].map(m => {
       const r = (st.train || {})[m];
-      return h('div', { class: 'grec-cell' }, h('small', { class: 'muted' }, `${MODE_ICON[m]} ${MODE_NAME[m]}`), h('b', {}, r ? fmtStage(r.best) : '–'), r ? h('small', { class: 'muted' }, `${r.answers} zadań`) : null);
+      const short = { as: 'Dod. i odejm.', md: 'Mnoż. i dziel.' }[m] || MODE_NAME[m];
+      return h('div', { class: `trec t-${m} ${r ? '' : 'empty'}` },
+        h('span', { class: 'trec-ic' }, MODE_ICON[m]),
+        h('small', { class: 'trec-name' }, short),
+        h('b', { class: 'trec-val' }, r ? fmtStage(r.best) : '–'),
+        h('small', { class: 'trec-n' }, r ? `${r.answers} zadań` : 'nie grane'));
     })));
 
   const li = levelInfo(st.xp);

@@ -576,3 +576,15 @@ h2, h3 { margin: 0; }
 .play.game .g-head { min-width: 0; }
 .play-top > .combo { flex: none; min-width: 44px; text-align: right; }
 .cap-row b.rec { color: var(--gold-d); }
+
+/* rekordy Trenuj w statystykach: każdy kafelek ma ten sam układ */
+.trec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.trec { display: grid; grid-template-rows: 28px 14px 24px 13px; justify-items: center; align-items: center; gap: 3px; padding: 8px 2px; border-radius: 12px; background: var(--surface); text-align: center; min-width: 0; }
+.trec-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px; background: var(--track-a); }
+.t-mul .trec-ic, .t-div .trec-ic, .t-md .trec-ic { background: var(--track-b); }
+.t-mix .trec-ic { background: var(--primary); }
+.trec-name { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.trec-val { font-size: 19px; line-height: 1; }
+.trec-n { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.trec.empty .trec-ic { opacity: .45; }
+.trec.empty .trec-val { color: var(--muted); }
