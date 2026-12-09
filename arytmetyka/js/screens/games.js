@@ -121,7 +121,7 @@ function runGame(id, variant) {
   function drawStage() {
     tierEl.textContent = `Trudność ${fmtStage(eng.cap)}`;
     const st = eng.stageOf();
-    if (st > shownStage) { shownStage = st; banner(`Trudność ${st}!`); sfx.levelUp(); pop(tierEl, 'pop'); }
+    if (st > shownStage) { shownStage = st; pop(tierEl, 'pop'); }
     else if (st < shownStage) shownStage = st;
   }
 

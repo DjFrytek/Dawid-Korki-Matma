@@ -53,7 +53,7 @@ function runFree(mode) {
     const op = MODE_OPS[mode].length === 1 ? MODE_OPS[mode][0] : null;
     stageName.textContent = op ? LADDERS[op][eng.stageOf() - 1].name : '';
     if (!recordShown && rec.best > 0 && eng.cap > rec.best) {
-      recordShown = true; banner('Nowy rekord trudności!'); sfx.rank(); confetti({ gold: true, count: 60 });
+      recordShown = true; capLbl.classList.add('rec'); pop(capLbl, 'pop');
     }
   }
 

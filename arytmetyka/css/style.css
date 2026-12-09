@@ -569,3 +569,10 @@ h2, h3 { margin: 0; }
 .rung.next > span { opacity: .75; }
 .ladder-info { text-align: center; font-size: 14px; margin-top: 2px; }
 .ladder-info b { color: var(--text); }
+
+/* nagłówki gier: środek zawsze na środku ekranu */
+.play.game .play-top { display: grid; grid-template-columns: 70px 1fr 70px; }
+.play.game .play-top .x { justify-self: start; }
+.play.game .g-head { min-width: 0; }
+.play-top > .combo { flex: none; min-width: 44px; text-align: right; }
+.cap-row b.rec { color: var(--gold-d); }
