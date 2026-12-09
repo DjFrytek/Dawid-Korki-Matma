@@ -157,8 +157,9 @@ h2, h3 { margin: 0; }
 .track-B .node:not(.locked) { background: var(--track-b); box-shadow: 0 7px 0 color-mix(in srgb, var(--track-b) 70%, #000); }
 .path .node.gold { background: linear-gradient(160deg, #ffd85a, var(--gold)); box-shadow: 0 7px 0 var(--gold-d); }
 .path .node.gold .node-in { color: #7a5200; }
-.node.next { animation: nodePulse 1.8s ease-in-out infinite; }
-@keyframes nodePulse { 0%, 100% { outline: 0 solid color-mix(in srgb, var(--primary) 30%, transparent); } 50% { outline: 8px solid color-mix(in srgb, var(--primary) 18%, transparent); } }
+.node.next { isolation: isolate; }
+.node.next::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 9px color-mix(in srgb, var(--primary) 22%, transparent); z-index: -1; animation: nodePulse 1.8s ease-in-out infinite; pointer-events: none; }
+@keyframes nodePulse { 0%, 100% { transform: scale(.9); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
 .node-tip { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); background: var(--bg); color: var(--primary); border: 2px solid var(--line); padding: 3px 10px; border-radius: 10px; font-size: 13px; font-weight: 900; animation: bob 1.4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translate(-50%, -4px); } }
 .node-label { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; max-width: 220px; }
@@ -524,21 +525,20 @@ h2, h3 { margin: 0; }
 .tile.gold, .ach.on, .chip.gold { border-color: #e0a21a; }
 .ach.on { box-shadow: 0 4px 0 #c7850a; }
 
-.path .node.gold, .btn-gold, .cell.m4, .rev-card > span, .lu-badge, 
+.path .node.gold, .btn-gold, .rev-card > span, .lu-badge, 
 .tile.gold, .ach.on, .chip.gold, .tt-rec, .title-chip, .goals li.ok, .rev-card, .toast.gold {
   position: relative; overflow: hidden; isolation: isolate;
 }
 .banner { overflow: hidden; }
-.path .node.gold::after, .btn-gold::after, .cell.m4::after, .rev-card > span::after, .lu-badge::after, 
+.path .node.gold::after, .btn-gold::after, .rev-card > span::after, .lu-badge::after, 
 .tile.gold::after,
 .ach.on::after, .chip.gold::after, .tt-rec::after, .title-chip::after, .goals li.ok::after, .banner::after, .rev-card::after, .toast.gold::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .8) 50%, transparent 62%);
-  background-size: 260% 100%; background-repeat: no-repeat;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .75) 50%, transparent 70%);
+  transform: translateX(-130%);
   animation: goldShine 3.2s ease-in-out infinite;
 }
-.cell.m4::after { animation-duration: 4s; }
-@keyframes goldShine { 0% { background-position: 140% 0; } 55%, 100% { background-position: -40% 0; } }
+@keyframes goldShine { 0% { transform: translateX(-130%); } 55%, 100% { transform: translateX(130%); } }
 
 /* kafelki minigier: ranga zawsze na dole */
 .game-card { justify-content: flex-start; }
@@ -555,8 +555,8 @@ h2, h3 { margin: 0; }
 }
 .rank-chip:is(.r1, .r2, .r3, .r4, .r5)::after, .rank-badge:is(.r1, .r2, .r3, .r4, .r5)::after, .rank-tile:is(.r1, .r2, .r3, .r4, .r5)::after, .rung.got::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .75) 50%, transparent 62%);
-  background-size: 260% 100%; background-repeat: no-repeat;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .75) 50%, transparent 70%);
+  transform: translateX(-130%);
   animation: goldShine 3.2s ease-in-out infinite;
 }
 
@@ -588,3 +588,14 @@ h2, h3 { margin: 0; }
 .trec-n { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .trec.empty .trec-ic { opacity: .45; }
 .trec.empty .trec-val { color: var(--muted); }
+
+/* wydajność: małe gwiazdki bez animowanego połysku (na ścieżce bywa ich kilkadziesiąt) */
+.star .s-shine { display: none; }
+.stars.lg .star.on .s-shine, .star.xl.on .s-shine { display: inline; }
+
+/* animacje "w pętli" tylko z transform/opacity; system "ogranicz ruch" wyłącza ozdobniki */
+@media (prefers-reduced-motion: reduce) {
+  *::after { animation: none !important; }
+  .node.next::before, .flame { animation: none !important; }
+  .star .s-shine { display: none !important; }
+}
