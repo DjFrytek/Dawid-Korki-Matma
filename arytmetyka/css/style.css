@@ -341,7 +341,7 @@ h2, h3 { margin: 0; }
 .rank-badge { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 14px; background: var(--surface); font-size: 18px; }
 .rank-badge span { font-size: 26px; }
 .rank-badge.new { animation: popIn .6s 1.4s cubic-bezier(.2, 1.6, .4, 1) both; }
-.rank-badge.r3, .rank-badge.r5 { background: var(--gold-bg); }
+.rank-badge.r5 { background: var(--gold-bg); }
 .rank-badge.r4 { background: #e2f4ff; }
 
 /* ---------- awans ---------- */
@@ -418,7 +418,7 @@ h2, h3 { margin: 0; }
 .rank-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .rank-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 16px; background: var(--surface); text-align: center; font-size: 12px; }
 .rt-ic { font-size: 30px; }
-.rank-tile.r3, .rank-tile.r5 { background: var(--gold-bg); }
+.rank-tile.r5 { background: var(--gold-bg); }
 
 /* ---------- profil ---------- */
 .profile-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-top: 6px; }
@@ -520,17 +520,17 @@ h2, h3 { margin: 0; }
 .btn-gold { box-shadow: 0 4px 0 #9c6604; }
 .path .node.gold { box-shadow: 0 7px 0 #9c6604, 0 0 18px rgba(245, 189, 42, .45); }
 .lu-badge { box-shadow: 0 8px 0 #9c6604, 0 0 40px rgba(245, 189, 42, .6); }
-.rank-chip.r3, .rank-chip.r5, .rank-badge.r3, .rank-badge.r5, .rank-tile.r3, .rank-tile.r5, .rung.r3, .rung.r5, .tile.gold, .ach.on, .chip.gold, .tt-rec, .title-chip, .goals li.ok { background: var(--gold-soft); }
+.tile.gold, .ach.on, .chip.gold, .tt-rec, .title-chip, .goals li.ok { background: var(--gold-soft); }
 .tile.gold, .ach.on, .chip.gold { border-color: #e0a21a; }
 .ach.on { box-shadow: 0 4px 0 #c7850a; }
 
-.path .node.gold, .btn-gold, .cell.m4, .rev-card > span, .lu-badge, .rank-chip.r3, .rank-chip.r5, .rank-badge.r3, .rank-badge.r5,
-.rank-tile.r3, .rank-tile.r5, .rung.r3, .rung.r5, .tile.gold, .ach.on, .chip.gold, .tt-rec, .title-chip, .goals li.ok, .rev-card, .toast.gold {
+.path .node.gold, .btn-gold, .cell.m4, .rev-card > span, .lu-badge, 
+.tile.gold, .ach.on, .chip.gold, .tt-rec, .title-chip, .goals li.ok, .rev-card, .toast.gold {
   position: relative; overflow: hidden; isolation: isolate;
 }
 .banner { overflow: hidden; }
-.path .node.gold::after, .btn-gold::after, .cell.m4::after, .rev-card > span::after, .lu-badge::after, .rank-chip.r3::after, .rank-chip.r5::after,
-.rank-badge.r3::after, .rank-badge.r5::after, .rank-tile.r3::after, .rank-tile.r5::after, .rung.r3::after, .rung.r5::after, .tile.gold::after,
+.path .node.gold::after, .btn-gold::after, .cell.m4::after, .rev-card > span::after, .lu-badge::after, 
+.tile.gold::after,
 .ach.on::after, .chip.gold::after, .tt-rec::after, .title-chip::after, .goals li.ok::after, .banner::after, .rev-card::after, .toast.gold::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
   background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .8) 50%, transparent 62%);
@@ -543,3 +543,29 @@ h2, h3 { margin: 0; }
 /* kafelki minigier: ranga zawsze na dole */
 .game-card { justify-content: flex-start; }
 .game-card > :last-child { margin-top: auto; }
+
+/* ---------- rangi: każda ma swój materiał, błyszczą tylko zdobyte ---------- */
+/* zdobyta ranga = delikatne złoto (jednakowe dla wszystkich), ikonka mówi która */
+.rank-chip:is(.r1, .r2, .r3, .r4, .r5), .rank-badge:is(.r1, .r2, .r3, .r4, .r5), .rank-tile:is(.r1, .r2, .r3, .r4, .r5), .rung.got {
+  background: var(--gold-soft); color: #7a5200; text-shadow: none; box-shadow: inset 0 0 0 1.5px #ecc35a;
+}
+.rank-tile:is(.r1, .r2, .r3, .r4, .r5) small, .rank-tile:is(.r1, .r2, .r3, .r4, .r5) b, .rung.got small { color: #7a5200; }
+.rank-chip:is(.r1, .r2, .r3, .r4, .r5), .rank-badge:is(.r1, .r2, .r3, .r4, .r5), .rank-tile:is(.r1, .r2, .r3, .r4, .r5), .rung.got {
+  position: relative; overflow: hidden; isolation: isolate;
+}
+.rank-chip:is(.r1, .r2, .r3, .r4, .r5)::after, .rank-badge:is(.r1, .r2, .r3, .r4, .r5)::after, .rank-tile:is(.r1, .r2, .r3, .r4, .r5)::after, .rung.got::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .75) 50%, transparent 62%);
+  background-size: 260% 100%; background-repeat: no-repeat;
+  animation: goldShine 3.2s ease-in-out infinite;
+}
+
+/* drabinka: niezdobyte wyszarzone, obecna z obwódką, następna zaznaczona */
+.rung { position: relative; border: 2px solid transparent; }
+.rung:not(.got) > span { filter: grayscale(1); opacity: .45; }
+.rung:not(.got) { background: var(--surface); }
+.rung.cur { border-color: #e0a21a; }
+.rung.next { border: 2px dashed var(--line-d); }
+.rung.next > span { opacity: .75; }
+.ladder-info { text-align: center; font-size: 14px; margin-top: 2px; }
+.ladder-info b { color: var(--text); }

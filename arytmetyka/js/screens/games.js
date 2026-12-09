@@ -29,10 +29,24 @@ export function openGame(id, preferVariant) {
       h('div', {}, h('b', {}, VARIANT_NAME[v]), h('small', { class: 'muted' }, un ? (st.plays ? `Rekord: ${st.best} ${g.unit}` : 'Jeszcze nie grane') : variantNeed(v))),
       un ? h('span', { class: `rank-chip ${RANKS[st.rank].cls}` }, st.rank ? RANKS[st.rank].icon : '▶') : h('span', {}, '🔒'));
   });
-  const ladder = h('div', { class: 'ladder' }, ...g.ranks.map((t, i) => h('div', { class: `rung ${RANKS[i + 1].cls}` }, h('span', {}, RANKS[i + 1].icon), h('small', {}, `${t}`))));
+  // drabinka pokazuje najlepszy wynik ze wszystkich wariantów
+  const stats = ['as', 'md', 'mix'].map(v => gstat(id, v));
+  const myRank = Math.max(0, ...stats.map(x => x.rank || 0));
+  const myBest = Math.max(0, ...stats.map(x => x.best || 0));
+  const ladder = h('div', { class: 'ladder' }, ...g.ranks.map((t, i) => {
+    const r = i + 1;
+    const cls = [RANKS[r].cls, r <= myRank ? 'got' : '', r === myRank ? 'cur' : '', r === myRank + 1 ? 'next' : ''].join(' ');
+    return h('div', { class: `rung ${cls}` }, h('span', {}, RANKS[r].icon), h('small', {}, `${t}`));
+  }));
+  const unitWord = g.unit === 'pkt' ? 'pkt' : 'zadań';
+  const info = myRank >= 5
+    ? h('p', { class: 'ladder-info muted' }, 'Twoja ranga: ', h('b', {}, 'Mistrz 👑'), ' – najwyższa!')
+    : h('p', { class: 'ladder-info muted' },
+      'Twoja ranga: ', h('b', {}, myRank ? RANKS[myRank].name : 'jeszcze żadna'), ' · ',
+      `do rangi ${RANKS[myRank + 1].name}: `, h('b', {}, `${g.ranks[myRank] - myBest} ${unitWord}`));
   s = sheet(h('div', { class: 'level-sheet' },
     h('div', { class: 'ls-ex' }, g.icon), h('h3', {}, g.name), h('p', { class: 'muted' }, g.desc),
-    ladder, h('small', { class: 'muted center' }, `Rangi: ile ${g.unit === 'pkt' ? 'punktów' : 'zadań'} trzeba zdobyć`),
+    ladder, info,
     h('div', { class: 'variants' }, ...variants)));
 }
 

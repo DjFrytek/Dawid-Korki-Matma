@@ -66,12 +66,10 @@ export function statsView(st, { preview = false, onRefresh } = {}) {
         }));
       }
     }
-    const axis = { add: 'Wiersz + kolumna', mul: 'Wiersz × kolumna', sub: 'Wiersz: ile odejmujesz · kolumna: wynik', div: 'Wiersz: przez ile dzielisz · kolumna: wynik' }[mapOp];
     mapBox.append(
       h('h3', {}, 'Mapa opanowania'),
       h('div', { class: 'seg' }, ...OPS.map(op => h('button', { class: mapOp === op ? 'on' : '', onClick: () => { mapOp = op; drawMap(); } }, OP_SYMBOL[op]))),
       grid,
-      h('small', { class: 'muted center block' }, axis),
       h('small', { class: 'muted center block' }, `Opanowane: 3 dobre z rzędu i szybko. Złote: ${GOLD_NEED} dobrych z rzędu – zostaje na zawsze.`),
       h('div', { class: 'legend' }, ...[4, 3, 2, 1, 0].map(m => h('span', {}, h('i', { class: `cell m${m}` }), `${M_NAME[m]} ${counts[m]}`))));
   };

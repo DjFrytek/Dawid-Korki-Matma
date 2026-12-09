@@ -1,5 +1,5 @@
 // Działanie bez internetu: najpierw sieć (żeby zawsze była najnowsza wersja), a bez sieci – kopia z pamięci.
-const CACHE = 'arytmetyka-v4';
+const CACHE = 'arytmetyka-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/main.js', 'js/state.js', 'js/levels.js', 'js/adaptive.js', 'js/choices.js', 'js/hints.js', 'js/sound.js',
